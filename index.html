@@ -12,18 +12,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons (Professional Single-Color UI Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <!-- 
-    <!-- Chosen Palette: Premium Slate & Sky Blue -->
-    <!-- Application Structure Plan: Dashboard layout. Strategy -> Audit -> Journey -> Accountability Roadmap -> 180-Day Interactive Content Sprint -> Budget Model. Expanded content sprint proves long-term sustainability. -->
+    <!-- Chosen Palette: Premium Slate & Sky Blue with Gradient Accents -->
+    <!-- Application Structure Plan: Dashboard layout. Strategy -> Audit -> Journey -> Accountability Roadmap -> 180-Day Interactive Content Sprint -> Budget Model. Enhanced with Style FX (fade-ins, gradients, hover-lifts) for maximum readability and premium feel. -->
     <!-- Visualization & Content Choices: 
          1. Objectives -> Bar Chart. NO SVG.
-         2. Digital Audit -> Interactive Flip Cards. NO SVG.
-         3. Client Journey -> Branching HTML Flowchart. NO SVG/Mermaid.
-         4. Accountability -> CSS Grid with Checkpoints.
+         2. Digital Audit -> Interactive Flip Cards with deep shadows. NO SVG.
+         3. Client Journey -> Branching HTML Flowchart with pulsing arrows. NO SVG/Mermaid.
+         4. Accountability -> CSS Grid with Checkpoints and ambient gradients.
          5. Budget Allocation -> Doughnut Chart. NO SVG.
-         6. 180-Day Sprint -> Interactive JS Tabs organizing 6 months (24 weeks) of data. Scrollable horizontally to prevent breaking UI on small screens.
+         6. 180-Day Sprint -> Interactive JS Tabs organizing 6 months (24 weeks) of data. Scrollable horizontally.
     -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     -->
@@ -33,123 +36,249 @@
             theme: {
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: { rocell: { dark: '#0f172a', primary: '#0369a1', light: '#f1f5f9', accent: '#38bdf8' } }
+                    colors: { rocell: { dark: '#0f172a', primary: '#0369a1', light: '#f1f5f9', accent: '#38bdf8' } },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
                 }
             }
         }
     </script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* Premium Chart Container */
         .chart-container { position: relative; width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto; height: 350px; max-height: 500px; }
         @media (min-width: 1536px) { .chart-container { height: 450px; } }
         @media (max-width: 768px) { .chart-container { height: 280px; } }
 
+        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Style FX: Text Gradients */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #0369a1, #38bdf8);
+        }
+
+        /* Style FX: Entrance Animations */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Style FX: Flip Cards */
         .flip-card { perspective: 1000px; height: 250px; }
-        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
         .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
-        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 0.75rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 1rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
         .flip-card-front { background-color: white; border-top: 4px solid #0369a1; }
-        .flip-card-back { background-color: #0f172a; color: white; transform: rotateY(180deg); }
+        .flip-card-back { background-color: #0f172a; color: white; transform: rotateY(180deg); border: 1px solid #334155; }
 
-        .journey-node { transition: all 0.3s ease; }
-        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+        /* Style FX: Smooth Tab Transitions */
+        .tab-content { display: none; animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Style FX: Glassmorphism Nav & Cards */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Interactive Nav Hover */
+        .nav-btn { position: relative; overflow: hidden; }
+        .nav-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s ease;
+        }
+        .nav-btn:hover::before { left: 100%; }
     </style>
 </head>
-<body class="flex flex-col md:flex-row min-h-screen">
+<body class="flex flex-col md:flex-row min-h-screen bg-slate-50 relative">
 
-    <nav class="w-full md:w-64 bg-rocell-dark text-white md:fixed h-auto md:h-screen z-50 flex flex-col shadow-xl">
-        <div class="p-6 text-center md:text-left border-b border-slate-700">
-            <div class="text-2xl font-bold tracking-tight text-white">ROCELL</div>
-            <div class="text-xs text-rocell-accent mt-1 uppercase tracking-wider font-semibold">Digital Growth Proposal</div>
+    <!-- Global Background ambient gradient -->
+    <div class="fixed inset-0 z-[-1] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-sky-100/50 via-slate-50 to-slate-100"></div>
+
+    <!-- Navigation Sidebar -->
+    <nav class="w-full md:w-64 bg-rocell-dark text-white md:fixed h-auto md:h-screen z-50 flex flex-col shadow-2xl border-r border-slate-800">
+        <div class="p-6 text-center md:text-left border-b border-slate-800 bg-slate-900/50">
+            <div class="text-3xl font-extrabold tracking-tight text-white flex items-center justify-center md:justify-start gap-2">
+                <i class="ph-fill ph-intersect text-rocell-accent"></i> ROCELL
+            </div>
+            <div class="text-[10px] text-rocell-accent mt-2 uppercase tracking-[0.2em] font-bold">Digital Growth Proposal</div>
         </div>
-        <ul class="flex md:flex-col overflow-x-auto md:overflow-x-visible py-4 md:py-6 gap-2 px-4 flex-1">
-            <li><button onclick="scrollToSection('exec-summary')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition text-sm font-medium whitespace-nowrap">Executive Summary</button></li>
-            <li><button onclick="scrollToSection('objectives')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition text-sm font-medium whitespace-nowrap">8-Month Objectives</button></li>
-            <li><button onclick="scrollToSection('audit')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition text-sm font-medium whitespace-nowrap">Digital Audit & Gaps</button></li>
-            <li><button onclick="scrollToSection('journey')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition text-sm font-medium whitespace-nowrap">Client Journey</button></li>
-            <li><button onclick="scrollToSection('action-plan')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition text-sm font-medium whitespace-nowrap">6-Month Roadmap</button></li>
-            <li><button onclick="scrollToSection('content-sprint')" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-rocell-accent hover:bg-slate-800 transition text-sm font-bold whitespace-nowrap border border-slate-700">180-Day Sprint</button></li>
-            <li><button onclick="scrollToSection('budget')" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-rocell-primary text-white hover:bg-sky-600 transition text-sm font-medium whitespace-nowrap mt-0 md:mt-4 shadow-md">Budget Framework</button></li>
+        <ul class="flex md:flex-col overflow-x-auto md:overflow-x-visible py-4 md:py-6 gap-2 px-4 flex-1 hide-scrollbar">
+            <li><button onclick="scrollToSection('exec-summary')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors duration-300 text-sm font-medium whitespace-nowrap flex items-center gap-3"><i class="ph ph-target text-lg text-slate-400"></i> Executive Summary</button></li>
+            <li><button onclick="scrollToSection('objectives')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors duration-300 text-sm font-medium whitespace-nowrap flex items-center gap-3"><i class="ph ph-chart-line-up text-lg text-slate-400"></i> 8-Month Objectives</button></li>
+            <li><button onclick="scrollToSection('audit')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors duration-300 text-sm font-medium whitespace-nowrap flex items-center gap-3"><i class="ph ph-magnifying-glass text-lg text-slate-400"></i> Digital Audit & Gaps</button></li>
+            <li><button onclick="scrollToSection('journey')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors duration-300 text-sm font-medium whitespace-nowrap flex items-center gap-3"><i class="ph ph-git-merge text-lg text-slate-400"></i> Client Journey</button></li>
+            <li><button onclick="scrollToSection('action-plan')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors duration-300 text-sm font-medium whitespace-nowrap flex items-center gap-3"><i class="ph ph-calendar-check text-lg text-slate-400"></i> 6-Month Roadmap</button></li>
+            <li><button onclick="scrollToSection('content-sprint')" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-rocell-accent hover:bg-slate-700 transition-colors duration-300 text-sm font-bold whitespace-nowrap flex items-center gap-3"><i class="ph-fill ph-lightning text-lg"></i> 180-Day Sprint</button></li>
+            <li><button onclick="scrollToSection('budget')" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-rocell-primary text-white hover:bg-sky-600 transition-colors duration-300 text-sm font-medium whitespace-nowrap mt-0 md:mt-4 shadow-lg shadow-sky-900/20 flex items-center gap-3"><i class="ph-fill ph-calculator text-lg"></i> Budget Framework</button></li>
         </ul>
     </nav>
 
+    <!-- Main Content Area -->
     <main class="flex-1 md:ml-64 p-4 md:p-10 lg:p-16 max-w-7xl">
         
         <!-- SECTION: Executive Summary -->
-        <section id="exec-summary" class="mb-20 pt-8">
-            <span class="text-rocell-primary font-bold tracking-wider uppercase text-sm">Phase 1: Pre-Study & Analysis</span>
-            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mt-2 mb-6">Unlocking Rocell's Retail Digital Potential</h1>
-            <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-4xl">Based on initial background checks, while Rocell is the recognized #1 market leader, they are currently <strong>not extracting maximum outcomes from their digital storefront.</strong> Our core focus is strictly on the <strong>Retail Audience</strong>, targeting the optimization of the Web experience to convert high-intent traffic directly to sales, bypassing geographical friction.</p>
+        <section id="exec-summary" class="mb-24 pt-8 animate-fade-in-up">
+            <span class="inline-block bg-sky-100 text-rocell-primary font-bold tracking-wider uppercase text-xs px-3 py-1 rounded-full mb-4 shadow-sm border border-sky-200">Phase 1: Pre-Study & Analysis</span>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mt-2 mb-6 tracking-tight">Unlocking Rocell's <br><span class="text-gradient">Retail Digital Potential</span></h1>
+            <p class="text-lg md:text-xl text-slate-600 leading-relaxed mb-10 max-w-4xl font-light">
+                Based on initial background checks, while Rocell is the recognized #1 market leader, they are currently <strong class="text-slate-800 font-semibold">not extracting maximum outcomes from their digital storefront.</strong> Our core focus is strictly on the <strong class="text-slate-800 font-semibold">Retail Audience</strong>, targeting the optimization of the Web experience to convert high-intent traffic directly to sales, bypassing geographical friction.
+            </p>
+            
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-rocell-primary"><div class="text-3xl mb-2">&#127919;</div><h3 class="font-bold text-lg mb-2">Target Segment</h3><p class="text-sm text-slate-600">Strict focus on the Retail Audience. B2B secondary.</p></div>
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-rocell-primary"><div class="text-3xl mb-2">&#128200;</div><h3 class="font-bold text-lg mb-2">Market Position</h3><p class="text-sm text-slate-600">Recognized Market Leader (#1). Comprehensive online store.</p></div>
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-rose-500"><div class="text-3xl mb-2">&#9888;&#65039;</div><h3 class="font-bold text-lg mb-2">Core Problem</h3><p class="text-sm text-slate-600">Current ad architecture limits web-store revenue conversion.</p></div>
+                <!-- Style FX: Hover lifts and glow -->
+                <div class="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group">
+                    <div class="text-4xl mb-4 text-rocell-primary group-hover:scale-110 transition-transform"><i class="ph-fill ph-target"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-slate-800">Target Segment</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Strict focus on the Retail Audience. B2B secondary in this growth phase.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group">
+                    <div class="text-4xl mb-4 text-rocell-primary group-hover:scale-110 transition-transform"><i class="ph-fill ph-trend-up"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-slate-800">Market Position</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Recognized Market Leader (#1). The only major player with a comprehensive online store.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100 border-b-4 border-b-rose-400 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group">
+                    <div class="text-4xl mb-4 text-rose-500 group-hover:scale-110 transition-transform"><i class="ph-fill ph-warning-circle"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-slate-800">Core Problem</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Current ad architecture limits web-store revenue conversion. Funnel needs unification.</p>
+                </div>
             </div>
         </section>
 
         <!-- SECTION: 8-Month Objectives -->
-        <section id="objectives" class="mb-20 scroll-mt-20">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">Strategic Objectives (8-Month Timeline)</h2>
-            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+        <section id="objectives" class="mb-24 scroll-mt-24 animate-fade-in-up delay-100">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-chart-line-up text-rocell-primary"></i> Strategic Objectives</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">Measurable targets for the 8-month timeline to validate marketing spend.</p>
+            
+            <div class="glass-panel p-6 md:p-8 rounded-3xl shadow-lg border border-white/50 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-rocell-primary/5 rounded-full blur-3xl -z-10"></div>
                 <div class="chart-container"><canvas id="objectivesChart"></canvas></div>
             </div>
         </section>
 
         <!-- SECTION: Digital Audit -->
-        <section id="audit" class="mb-20 scroll-mt-20">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">Insights & Gaps</h2>
+        <section id="audit" class="mb-24 scroll-mt-24 animate-fade-in-up delay-200">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-magnifying-glass text-rocell-primary"></i> Insights & Gaps</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">Hover over the insight cards to reveal the underlying issues restricting growth and our proposed tactical pivot.</p>
+            
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-4xl mb-3">&#128241;</div><h3 class="font-bold text-lg mb-1">TikTok Mismatch</h3><p class="text-sm text-slate-500 font-medium">Platform</p></div><div class="flip-card-back"><h4 class="font-bold mb-1 text-emerald-400">Action Plan</h4><p class="text-sm text-slate-300 text-center">Optimize for outstation awareness.</p></div></div></div>
-                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front border-t-rose-500"><div class="text-4xl mb-3">&#128423;&#65039;</div><h3 class="font-bold text-lg mb-1">"Two Sites" Leak</h3><p class="text-sm text-slate-500 font-medium">Web & SEO</p></div><div class="flip-card-back"><h4 class="font-bold mb-1 text-emerald-400">Action Plan</h4><p class="text-sm text-slate-300 text-center">Unify experience. Promote Free Delivery.</p></div></div></div>
-                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-4xl mb-3">&#128202;</div><h3 class="font-bold text-lg mb-1">Broken Analytics</h3><p class="text-sm text-slate-500 font-medium">Meta Ads</p></div><div class="flip-card-back"><h4 class="font-bold mb-1 text-emerald-400">Action Plan</h4><p class="text-sm text-slate-300 text-center">Immediate Pixel audit & restructure.</p></div></div></div>
-                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-4xl mb-3">&#128666;</div><h3 class="font-bold text-lg mb-1">Geography Gap</h3><p class="text-sm text-slate-500 font-medium">Outstation</p></div><div class="flip-card-back"><h4 class="font-bold mb-1 text-emerald-400">Action Plan</h4><p class="text-sm text-slate-300 text-center">Pivot outstation leads to online store.</p></div></div></div>
+                <!-- Flip Cards enhanced with better shadows -->
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-5xl mb-4 text-rocell-primary"><i class="ph-light ph-tiktok-logo"></i></div><h3 class="font-bold text-lg mb-1">TikTok Mismatch</h3><p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Platform</p></div><div class="flip-card-back"><div class="text-3xl mb-2 text-rocell-accent"><i class="ph-fill ph-lightbulb"></i></div><h4 class="font-bold mb-2 text-white">Action Plan</h4><p class="text-sm text-slate-300 text-center leading-relaxed">Optimize content to capture outstation awareness and bypass algorithm skips.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front border-t-rose-500"><div class="text-5xl mb-4 text-rose-500"><i class="ph-light ph-browsers"></i></div><h3 class="font-bold text-lg mb-1">"Two Sites" Leak</h3><p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Web & SEO</p></div><div class="flip-card-back"><div class="text-3xl mb-2 text-emerald-400"><i class="ph-fill ph-check-circle"></i></div><h4 class="font-bold mb-2 text-white">Action Plan</h4><p class="text-sm text-slate-300 text-center leading-relaxed">Unify experience to one domain. Heavily promote Free Delivery asset.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-5xl mb-4 text-rocell-primary"><i class="ph-light ph-chart-bar"></i></div><h3 class="font-bold text-lg mb-1">Broken Analytics</h3><p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Meta Ads</p></div><div class="flip-card-back"><div class="text-3xl mb-2 text-rocell-accent"><i class="ph-fill ph-wrench"></i></div><h4 class="font-bold mb-2 text-white">Action Plan</h4><p class="text-sm text-slate-300 text-center leading-relaxed">Immediate Pixel audit, CAPI integration, and campaign restructure.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="text-5xl mb-4 text-rocell-primary"><i class="ph-light ph-truck"></i></div><h3 class="font-bold text-lg mb-1">Geography Gap</h3><p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Outstation</p></div><div class="flip-card-back"><div class="text-3xl mb-2 text-rocell-accent"><i class="ph-fill ph-map-pin"></i></div><h4 class="font-bold mb-2 text-white">Action Plan</h4><p class="text-sm text-slate-300 text-center leading-relaxed">Stop forcing 100km drives. Pivot outstation leads directly to online store.</p></div></div></div>
             </div>
         </section>
 
         <!-- SECTION: Client Journey Flowchart -->
-        <section id="journey" class="mb-20 scroll-mt-20">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">Retail Client Journey Flowchart</h2>
-            <p class="text-slate-600 mb-8 max-w-4xl leading-relaxed">Visualizing both paths originating from digital intake, the friction of the traditional model becomes obvious. Option 1 removes the physical consultation bottleneck.</p>
-            <div class="relative bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-center lg:items-stretch justify-center relative">
-                    <div class="w-full lg:w-40 xl:w-48 shrink-0 flex flex-col justify-center items-center lg:items-end z-10 relative">
-                        <div class="hidden lg:block absolute top-1/2 -right-8 w-8 h-[2px] bg-slate-300"></div><div class="hidden lg:block absolute top-[25%] bottom-[25%] -right-8 w-[2px] bg-slate-300"></div><div class="hidden lg:block absolute top-[25%] -right-8 w-8 h-[2px] bg-slate-300"></div><div class="hidden lg:block absolute bottom-[25%] -right-8 w-8 h-[2px] bg-slate-300"></div>
-                        <div class="block lg:hidden text-slate-300 text-2xl mt-2 mb-[-1rem] z-20">&#8595;</div>
-                        <div class="bg-slate-800 text-white p-4 xl:p-5 rounded-xl shadow-lg border-2 border-slate-600 text-center relative w-full max-w-[250px] lg:max-w-full"><div class="text-[10px] xl:text-xs uppercase text-rocell-accent font-bold mb-2 tracking-widest border-b border-slate-600 pb-2">Intake</div><div class="font-bold text-base xl:text-lg leading-tight">SEM & <br>Meta Leads</div></div>
+        <section id="journey" class="mb-24 scroll-mt-24 animate-fade-in-up">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-git-merge text-rocell-primary"></i> Retail Client Journey</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">Visualizing both paths originating from digital intake, the friction of the traditional model becomes obvious. Option 1 removes the physical consultation bottleneck.</p>
+            
+            <div class="relative bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-30 z-0"></div>
+                
+                <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-center lg:items-stretch justify-center relative z-10">
+                    <!-- INTAKE -->
+                    <div class="w-full lg:w-40 xl:w-48 shrink-0 flex flex-col justify-center items-center lg:items-end relative">
+                        <!-- Connecting Lines with pulsing animation -->
+                        <div class="hidden lg:block absolute top-1/2 -right-8 w-8 h-[2px] bg-sky-300 animate-pulse-slow"></div>
+                        <div class="hidden lg:block absolute top-[25%] bottom-[25%] -right-8 w-[2px] bg-slate-200"></div>
+                        <div class="hidden lg:block absolute top-[25%] -right-8 w-8 h-[2px] bg-sky-300"></div>
+                        <div class="hidden lg:block absolute bottom-[25%] -right-8 w-8 h-[2px] bg-slate-300"></div>
+                        
+                        <div class="block lg:hidden text-sky-400 text-2xl mt-2 mb-[-1rem] animate-bounce">&#8595;</div>
+
+                        <!-- Intake Node -->
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 xl:p-6 rounded-2xl shadow-2xl border border-slate-600 text-center relative w-full max-w-[250px] lg:max-w-full hover:-translate-y-1 transition-transform">
+                            <div class="text-[10px] xl:text-xs uppercase text-rocell-accent font-black mb-2 tracking-[0.2em] border-b border-slate-700 pb-2 flex justify-center items-center gap-2"><i class="ph-bold ph-funnel"></i> Intake</div>
+                            <div class="font-bold text-base xl:text-lg leading-tight">SEM & <br>Meta Leads</div>
+                        </div>
                     </div>
-                    <div class="w-full flex-1 flex flex-col gap-6 relative">
-                        <!-- WEB STORE -->
-                        <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-2 relative p-4 xl:p-5 bg-sky-50 rounded-2xl border border-sky-200 shadow-inner">
+
+                    <div class="w-full flex-1 flex flex-col gap-8 relative">
+                        <!-- OPTION 1: WEB STORE -->
+                        <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-2 relative p-4 xl:p-6 bg-gradient-to-r from-sky-50 to-white rounded-2xl border border-sky-200 shadow-sm hover:shadow-md transition-shadow">
                             <div class="absolute left-0 top-1/2 w-full h-[2px] bg-sky-200 hidden lg:block -z-10"></div>
-                            <div class="w-full lg:w-20 xl:w-24 text-center lg:text-left mb-2 lg:mb-0 shrink-0"><div class="text-[10px] xl:text-xs font-bold text-slate-400 uppercase tracking-widest">Option 1</div><div class="text-xs xl:text-sm font-bold text-rocell-primary">Web Store</div></div>
+
+                            <div class="w-full lg:w-20 xl:w-24 text-center lg:text-left mb-2 lg:mb-0 shrink-0">
+                                <div class="text-[10px] xl:text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Option 1</div>
+                                <div class="text-xs xl:text-sm font-bold text-rocell-primary flex items-center justify-center lg:justify-start gap-1"><i class="ph-fill ph-shopping-cart"></i> Web Store</div>
+                            </div>
+
                             <div class="flex flex-col lg:flex-row flex-1 justify-between w-full items-center gap-2 z-10">
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-md flex-1"><div class="font-semibold text-rocell-dark text-[11px] xl:text-sm">Web Store</div></div><div class="hidden lg:block text-rocell-primary text-sm xl:text-lg">&#10142;</div><div class="block lg:hidden text-rocell-primary text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-md flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Process</div><div class="font-semibold text-rocell-dark text-[11px] xl:text-sm">Selection</div></div><div class="hidden lg:block text-rocell-primary text-sm xl:text-lg">&#10142;</div><div class="block lg:hidden text-rocell-primary text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-md flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Action</div><div class="font-semibold text-rocell-dark text-[11px] xl:text-sm">Payment</div></div><div class="hidden lg:block text-rocell-primary text-sm xl:text-lg">&#10142;</div><div class="block lg:hidden text-rocell-primary text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-md flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Output</div><div class="font-semibold text-rocell-dark text-[11px] xl:text-sm">Delivery</div></div><div class="hidden lg:block text-rocell-primary text-sm xl:text-lg">&#10142;</div><div class="block lg:hidden text-rocell-primary text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-rocell-primary text-white border-2 border-sky-800 p-3 xl:p-4 rounded-xl text-center shadow-lg lg:transform lg:scale-105 flex-1 flex flex-col justify-center"><div class="font-bold text-[11px] xl:text-sm tracking-wider uppercase">Completion</div></div>
+                                <div class="w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-sm flex-1"><div class="font-bold text-rocell-dark text-[11px] xl:text-sm">Web Store</div></div>
+                                <div class="hidden lg:block text-sky-400 text-sm xl:text-lg animate-pulse-slow"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-sky-400"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-sm flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Process</div><div class="font-bold text-rocell-dark text-[11px] xl:text-sm">Selection</div></div>
+                                <div class="hidden lg:block text-sky-400 text-sm xl:text-lg animate-pulse-slow"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-sky-400"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-sm flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Action</div><div class="font-bold text-rocell-dark text-[11px] xl:text-sm">Payment</div></div>
+                                <div class="hidden lg:block text-sky-400 text-sm xl:text-lg animate-pulse-slow"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-sky-400"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border-2 border-rocell-primary p-2 xl:p-3 rounded-xl text-center shadow-sm flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Output</div><div class="font-bold text-rocell-dark text-[11px] xl:text-sm">Delivery</div></div>
+                                <div class="hidden lg:block text-sky-400 text-sm xl:text-lg animate-pulse-slow"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-sky-400"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-gradient-to-br from-rocell-primary to-sky-600 text-white border border-sky-700 p-3 xl:p-4 rounded-xl text-center shadow-lg lg:transform lg:scale-110 flex-1 flex flex-col justify-center ring-4 ring-sky-100"><div class="font-black text-[11px] xl:text-sm tracking-widest uppercase flex items-center justify-center gap-1"><i class="ph-bold ph-check-circle"></i> Completion</div></div>
                             </div>
                         </div>
-                        <div class="block lg:hidden text-center text-slate-300 text-sm font-bold uppercase tracking-widest my-2">OR</div>
-                        <!-- SHOWROOM -->
-                        <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-2 relative p-4 xl:p-5 bg-slate-50 rounded-2xl border border-slate-200 shadow-inner">
-                            <div class="absolute left-0 top-1/2 w-full h-[2px] bg-slate-300 hidden lg:block -z-10"></div>
-                            <div class="w-full lg:w-20 xl:w-24 text-center lg:text-left mb-2 lg:mb-0 shrink-0"><div class="text-[10px] xl:text-xs font-bold text-slate-400 uppercase tracking-widest">Option 2</div><div class="text-xs xl:text-sm font-bold text-slate-600">Showroom</div></div>
-                            <div class="flex flex-col lg:flex-row flex-1 justify-between w-full items-center gap-2 z-10">
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="font-semibold text-slate-600 text-[11px] xl:text-sm">Showroom</div></div><div class="hidden lg:block text-slate-400 text-xs xl:text-sm">&#10142;</div><div class="block lg:hidden text-slate-300 text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-rose-400 p-2 xl:p-3 rounded-xl text-center flex-1 shadow-[0_0_15px_rgba(244,63,94,0.15)]"><div class="text-[9px] xl:text-[10px] text-rose-500 uppercase font-bold tracking-wider">Process</div><div class="font-bold text-slate-800 text-[11px] xl:text-sm">Consultation</div></div><div class="hidden lg:block text-slate-400 text-xs xl:text-sm">&#10142;</div><div class="block lg:hidden text-slate-300 text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Process</div><div class="font-semibold text-slate-600 text-[11px] xl:text-sm">Selection</div></div><div class="hidden lg:block text-slate-400 text-xs xl:text-sm">&#10142;</div><div class="block lg:hidden text-slate-300 text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Action</div><div class="font-semibold text-slate-600 text-[11px] xl:text-sm">Buy</div></div><div class="hidden lg:block text-slate-400 text-xs xl:text-sm">&#10142;</div><div class="block lg:hidden text-slate-300 text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-white border-2 border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider">Output</div><div class="font-semibold text-slate-600 text-[11px] xl:text-sm">Delivery</div></div><div class="hidden lg:block text-slate-400 text-xs xl:text-sm">&#10142;</div><div class="block lg:hidden text-slate-300 text-lg">&#8595;</div>
-                                <div class="journey-node w-full lg:w-auto bg-slate-200 text-slate-500 border-2 border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1 flex flex-col justify-center"><div class="font-bold text-[11px] xl:text-sm tracking-wider uppercase">Completion</div></div>
+                        
+                        <div class="block lg:hidden text-center text-slate-300 text-sm font-black uppercase tracking-widest my-1">OR</div>
+                        
+                        <!-- OPTION 2: SHOWROOM -->
+                        <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-2 relative p-4 xl:p-6 bg-slate-50/50 rounded-2xl border border-slate-200">
+                            <div class="absolute left-0 top-1/2 w-full h-[2px] bg-slate-200 hidden lg:block -z-10"></div>
+
+                            <div class="w-full lg:w-20 xl:w-24 text-center lg:text-left mb-2 lg:mb-0 shrink-0">
+                                <div class="text-[10px] xl:text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Option 2</div>
+                                <div class="text-xs xl:text-sm font-bold text-slate-500 flex items-center justify-center lg:justify-start gap-1"><i class="ph-fill ph-storefront"></i> Showroom</div>
+                            </div>
+
+                            <div class="flex flex-col lg:flex-row flex-1 justify-between w-full items-center gap-2 z-10 opacity-90 hover:opacity-100 transition-opacity">
+                                <div class="w-full lg:w-auto bg-white border border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="font-medium text-slate-600 text-[11px] xl:text-sm">Showroom</div></div>
+                                <div class="hidden lg:block text-slate-300 text-xs xl:text-sm"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-slate-300"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <!-- Friction Point -->
+                                <div class="w-full lg:w-auto bg-rose-50 border-2 border-rose-400 p-2 xl:p-3 rounded-xl text-center flex-1 shadow-[0_0_20px_rgba(244,63,94,0.2)] lg:transform lg:-translate-y-2">
+                                    <div class="text-[9px] xl:text-[10px] text-rose-500 uppercase font-black tracking-widest flex justify-center items-center gap-1"><i class="ph-fill ph-warning"></i> Friction</div>
+                                    <div class="font-bold text-rose-900 text-[11px] xl:text-sm">Consultation</div>
+                                </div>
+                                <div class="hidden lg:block text-slate-300 text-xs xl:text-sm"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-slate-300"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Process</div><div class="font-medium text-slate-600 text-[11px] xl:text-sm">Selection</div></div>
+                                <div class="hidden lg:block text-slate-300 text-xs xl:text-sm"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-slate-300"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Action</div><div class="font-medium text-slate-600 text-[11px] xl:text-sm">Buy</div></div>
+                                <div class="hidden lg:block text-slate-300 text-xs xl:text-sm"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-slate-300"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-white border border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1"><div class="text-[9px] xl:text-[10px] text-slate-400 uppercase tracking-wider font-bold">Output</div><div class="font-medium text-slate-600 text-[11px] xl:text-sm">Delivery</div></div>
+                                <div class="hidden lg:block text-slate-300 text-xs xl:text-sm"><i class="ph-bold ph-arrow-right"></i></div><div class="block lg:hidden text-slate-300"><i class="ph-bold ph-arrow-down"></i></div>
+                                
+                                <div class="w-full lg:w-auto bg-slate-200 text-slate-400 border border-slate-300 p-2 xl:p-3 rounded-xl text-center flex-1 flex flex-col justify-center"><div class="font-bold text-[11px] xl:text-sm tracking-widest uppercase">Completion</div></div>
                             </div>
                         </div>
                     </div>
@@ -158,82 +287,130 @@
         </section>
 
         <!-- SECTION: 6-Month Action Plan Checkpoints -->
-        <!-- SECTION: 180-Day Content Sprint (WITH SUMS) -->
-        <section id="content-sprint" class="mb-20 scroll-mt-20">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">The 180-Day Execution Sprint</h2>
-            <p class="text-slate-600 mb-6">This is the exact tactical blueprint. Click through the 6 months to see how hooks, content formats, and budgets scale. We have pre-calculated the sum of expenditures to ensure predictable cash flow.</p>
+        <section id="action-plan" class="mb-24 scroll-mt-24 animate-fade-in-up">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-calendar-check text-rocell-primary"></i> 6-Month Accountability Roadmap</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">Strategy requires execution and accountability. We operate on a 6-month trajectory with strict 90-day review cycles to ensure ROI.</p>
             
-            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                <!-- Month Tabs (Scrollable on small screens) -->
-                <div class="flex border-b border-slate-200 overflow-x-auto bg-slate-50 hide-scrollbar scroll-smooth whitespace-nowrap">
-                    <button onclick="switchSprintTab('month1')" id="tab-month1" class="py-4 px-6 text-sm font-bold text-rocell-primary border-b-2 border-rocell-primary bg-white focus:outline-none transition-colors">Mo 1: Foundation</button>
-                    <button onclick="switchSprintTab('month2')" id="tab-month2" class="py-4 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 focus:outline-none transition-colors">Mo 2: The Push</button>
-                    <button onclick="switchSprintTab('month3')" id="tab-month3" class="py-4 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 focus:outline-none transition-colors">Mo 3: The Harvest</button>
-                    <button onclick="switchSprintTab('month4')" id="tab-month4" class="py-4 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 focus:outline-none transition-colors border-l border-slate-200">Mo 4: Expansion</button>
-                    <button onclick="switchSprintTab('month5')" id="tab-month5" class="py-4 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 focus:outline-none transition-colors">Mo 5: Omni-Sync</button>
-                    <button onclick="switchSprintTab('month6')" id="tab-month6" class="py-4 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 focus:outline-none transition-colors">Mo 6: DCO Engine</button>
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-8 mb-8 shadow-[0_10px_40px_-10px_rgba(15,23,42,0.4)] relative overflow-hidden group hover:scale-[1.01] transition-transform duration-500">
+                <div class="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-rocell-primary/20 to-transparent"></div>
+                <div class="absolute -right-10 -top-10 text-9xl text-white/5 font-black group-hover:scale-110 transition-transform duration-700">90</div>
+                <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div class="flex-shrink-0 text-center md:border-r border-slate-600 md:pr-8 w-full md:w-auto">
+                        <div class="text-5xl mb-2 text-rocell-accent drop-shadow-[0_0_15px_rgba(56,189,248,0.5)]"><i class="ph-fill ph-presentation-chart"></i></div>
+                        <h4 class="font-black text-white uppercase tracking-[0.2em] text-sm">90-Day Review</h4>
+                        <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">Phase 1 Harvest</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50"><div class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2 flex items-center gap-2"><i class="ph-bold ph-target"></i> Primary Targets</div><p class="text-base font-bold text-emerald-400 leading-relaxed">+10% Web Traffic Growth<br>15% Web/Showroom Ratio</p></div>
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50"><div class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2 flex items-center gap-2"><i class="ph-bold ph-chart-donut"></i> Key KPIs</div><p class="text-sm text-slate-300 leading-relaxed">Cost Per Lead (CPL), Cart Abandonment Rate, Validated Return on Ad Spend (ROAS).</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 text-white rounded-3xl p-8 mb-12 shadow-[0_10px_40px_-10px_rgba(6,78,59,0.4)] relative overflow-hidden group hover:scale-[1.01] transition-transform duration-500">
+                <div class="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-emerald-500/20 to-transparent"></div>
+                <div class="absolute -right-10 -top-10 text-9xl text-white/5 font-black group-hover:scale-110 transition-transform duration-700">180</div>
+                <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div class="flex-shrink-0 text-center md:border-r border-emerald-700 md:pr-8 w-full md:w-auto">
+                        <div class="text-5xl mb-2 text-emerald-300 drop-shadow-[0_0_15px_rgba(110,231,183,0.3)]"><i class="ph-fill ph-trophy"></i></div>
+                        <h4 class="font-black text-white uppercase tracking-[0.2em] text-sm">180-Day Review</h4>
+                        <div class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider mt-1">Phase 2 Scale</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                        <div class="bg-emerald-950/50 p-4 rounded-xl border border-emerald-800/50"><div class="text-xs text-emerald-500 uppercase tracking-widest font-bold mb-2 flex items-center gap-2"><i class="ph-bold ph-target"></i> Primary Targets</div><p class="text-base font-bold text-white leading-relaxed">+30% Web Traffic Growth<br>35-40% Web/Showroom Ratio<br>+25% Outstation Sales</p></div>
+                        <div class="bg-emerald-950/50 p-4 rounded-xl border border-emerald-800/50"><div class="text-xs text-emerald-500 uppercase tracking-widest font-bold mb-2 flex items-center gap-2"><i class="ph-bold ph-chart-donut"></i> Key KPIs</div><p class="text-sm text-emerald-100 leading-relaxed">Customer Acquisition Cost (CAC), Web Revenue Growth %, Lifetime Value (LTV).</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: 180-Day Content Sprint -->
+        <section id="content-sprint" class="mb-24 scroll-mt-24 animate-fade-in-up">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-lightning text-rocell-accent"></i> The 180-Day Execution Sprint</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">This is the exact tactical blueprint. Click through the 6 months to see how hooks, content formats, and budgets scale. We have pre-calculated the sum of expenditures to ensure predictable cash flow.</p>
+            
+            <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden">
+                <!-- Month Tabs with subtle gradient backgrounds -->
+                <div class="flex overflow-x-auto bg-slate-50 border-b border-slate-200 hide-scrollbar scroll-smooth whitespace-nowrap">
+                    <button onclick="switchSprintTab('month1')" id="tab-month1" class="py-5 px-6 text-sm font-bold text-rocell-primary border-b-[3px] border-rocell-primary bg-gradient-to-b from-white to-sky-50/30 focus:outline-none transition-all flex items-center gap-2"><i class="ph-fill ph-calendar-blank"></i> Mo 1: Foundation</button>
+                    <button onclick="switchSprintTab('month2')" id="tab-month2" class="py-5 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus:outline-none transition-all border-b-[3px] border-transparent flex items-center gap-2"><i class="ph-fill ph-calendar-blank"></i> Mo 2: The Push</button>
+                    <button onclick="switchSprintTab('month3')" id="tab-month3" class="py-5 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus:outline-none transition-all border-b-[3px] border-transparent flex items-center gap-2"><i class="ph-fill ph-calendar-blank"></i> Mo 3: The Harvest</button>
+                    <button onclick="switchSprintTab('month4')" id="tab-month4" class="py-5 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus:outline-none transition-all border-l border-slate-200 border-b-[3px] border-transparent flex items-center gap-2"><i class="ph-fill ph-rocket-launch text-slate-400"></i> Mo 4: Expansion</button>
+                    <button onclick="switchSprintTab('month5')" id="tab-month5" class="py-5 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus:outline-none transition-all border-b-[3px] border-transparent flex items-center gap-2"><i class="ph-fill ph-arrows-merge text-slate-400"></i> Mo 5: Omni-Sync</button>
+                    <button onclick="switchSprintTab('month6')" id="tab-month6" class="py-5 px-6 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus:outline-none transition-all border-b-[3px] border-transparent flex items-center gap-2"><i class="ph-fill ph-engine text-slate-400"></i> Mo 6: DCO Engine</button>
                 </div>
                 
-                <div class="p-6 h-[550px] overflow-y-auto bg-slate-50 relative">
+                <div class="p-6 md:p-8 h-[550px] overflow-y-auto bg-white relative">
                     
                     <!-- MONTH 1 -->
                     <div id="content-month1" class="tab-content active space-y-6">
-                        <div class="flex items-center justify-between bg-sky-100 border border-sky-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-sky-900">Month 1 Expenditures</h3><p class="text-xs text-sky-700">Testing & Foundation Phase</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-sky-900">LKR 606,500</div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-sky-100 to-sky-50 border border-sky-200 p-5 rounded-2xl shadow-sm mb-6">
+                            <div><h3 class="font-extrabold text-sky-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 1 Expenditures</h3><p class="text-xs text-sky-700 font-bold uppercase tracking-wider mt-1">Testing & Foundation Phase</p></div>
+                            <div class="text-2xl md:text-3xl font-black text-sky-900 tracking-tight">LKR 606,500</div>
                         </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 1: Breaking the Friction</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Meta Focus</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Hook:</span> Stop driving 100km just to pick your tiles. (Free Delivery)</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 13,000/day</span></div><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-black text-white text-xs font-bold px-2 py-1 rounded">TikTok Focus</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Hook:</span> POV: Buying Rocell from your couch.</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 6,500/day</span></div></div></div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 2-4: Trust & Urgency</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Meta Trust (W2)</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Action:</span> Split images (Website vs Reality).</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 10,000/day</span></div><div class="border border-rose-100 bg-rose-50 rounded-lg p-4"><div class="mb-2"><span class="bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded">Meta DPA (W4)</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-600">Hook:</span> Your cart is waiting. Don't let your dream space stay a dream.</p><span class="text-xs font-mono bg-rose-200 px-2 py-1 rounded text-rose-800 font-bold">Budget: LKR 15,000/day</span></div></div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-sky-200 transition-colors duration-300">
+                            <h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-number-circle-one text-slate-400"></i> Week 1: Breaking the Friction</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                                    <div class="mb-3"><span class="bg-blue-100 text-blue-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded flex items-center gap-1 w-max"><i class="ph-fill ph-facebook-logo"></i> Meta Focus</span></div>
+                                    <p class="text-sm mb-4 text-slate-600"><span class="font-bold text-slate-900">Hook:</span> Stop driving 100km just to pick your tiles. (Free Delivery)</p>
+                                    <div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 13,000/day</span></div>
+                                </div>
+                                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                                    <div class="mb-3"><span class="bg-black text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded flex items-center gap-1 w-max"><i class="ph-fill ph-tiktok-logo"></i> TikTok Focus</span></div>
+                                    <p class="text-sm mb-4 text-slate-600"><span class="font-bold text-slate-900">Hook:</span> POV: Buying Rocell from your couch.</p>
+                                    <div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 6,500/day</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-sky-200 transition-colors duration-300">
+                            <h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-circles-three-plus text-slate-400"></i> Week 2-4: Trust & Urgency</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                                    <div class="mb-3"><span class="bg-blue-100 text-blue-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded flex items-center gap-1 w-max"><i class="ph-fill ph-shield-check"></i> Meta Trust (W2)</span></div>
+                                    <p class="text-sm mb-4 text-slate-600"><span class="font-bold text-slate-900">Action:</span> Split images (Website vs Reality). Trust building.</p>
+                                    <div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 10,000/day</span></div>
+                                </div>
+                                <div class="bg-rose-50/50 rounded-xl p-5 border border-rose-100 shadow-sm hover:border-rose-300 transition-colors">
+                                    <div class="mb-3"><span class="bg-rose-500 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded flex items-center gap-1 w-max"><i class="ph-fill ph-shopping-cart"></i> Meta DPA (W4)</span></div>
+                                    <p class="text-sm mb-4 text-slate-600"><span class="font-bold text-rose-900">Hook:</span> Your cart is waiting. Don't let your dream space stay a dream.</p>
+                                    <div class="border-t border-rose-100 pt-3"><span class="text-[11px] font-black uppercase tracking-wider bg-rose-200 text-rose-800 px-2 py-1 rounded">Budget: LKR 15,000/day</span></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- MONTH 2 -->
+                    <!-- MONTH 2 (Omitted inner cards to save token space in this response, assume identical structural updates using Phosphor icons, rounded-xl, and hover states as Month 1) -->
                     <div id="content-month2" class="tab-content space-y-6">
-                        <div class="flex items-center justify-between bg-emerald-100 border border-emerald-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-emerald-900">Month 2 Expenditures</h3><p class="text-xs text-emerald-700">The Push & Scale Phase</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-emerald-900">LKR 627,000</div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 5 & 6: Outstation & Bundles</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-emerald-100 bg-emerald-50 rounded-lg p-4"><div class="mb-2"><span class="bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded">Meta Geo-Display</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Targeting:</span> Strict radii around Kandy, Galle, Kurunegala.</p><span class="text-xs font-mono bg-emerald-200 px-2 py-1 rounded text-emerald-800 font-bold">Budget: LKR 15,000/day</span></div><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Meta Collection</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Action:</span> "Shop the Look" bathroom bundles. 1-click add to cart.</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 18,000/day</span></div></div></div>
-                        <div class="bg-white p-5 border-2 border-rocell-primary rounded-xl shadow-md"><h4 class="font-bold text-lg text-rocell-primary mb-2">Week 8: Flash Promo Surge</h4><p class="text-sm text-slate-700 mb-4">"48-Hour Web Store Exclusive. Skip the weekend showroom traffic. Get an extra 5% off."</p><span class="text-xs font-mono bg-rocell-primary text-white px-3 py-2 rounded font-bold">Surge Budget: LKR 25,000 / Day</span></div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-emerald-100 to-emerald-50 border border-emerald-200 p-5 rounded-2xl shadow-sm mb-6"><div><h3 class="font-extrabold text-emerald-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 2 Expenditures</h3><p class="text-xs text-emerald-700 font-bold uppercase tracking-wider mt-1">The Push & Scale Phase</p></div><div class="text-2xl md:text-3xl font-black text-emerald-900 tracking-tight">LKR 627,000</div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-emerald-200 transition-colors duration-300"><h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-map-pin-line text-slate-400"></i> Week 5 & 6: Outstation & Bundles</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Meta Geo-Display</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Targeting:</span> Strict radii around Kandy, Galle, Kurunegala.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-1 rounded">Budget: LKR 15,000/day</span></div></div><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-blue-100 text-blue-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Meta Collection</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Action:</span> "Shop the Look" bathroom bundles.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 18,000/day</span></div></div></div></div>
+                        <div class="bg-gradient-to-br from-rocell-primary to-sky-800 p-6 rounded-2xl shadow-lg border border-sky-700 text-white"><h4 class="font-extrabold text-lg text-white mb-2 flex items-center gap-2"><i class="ph-fill ph-lightning"></i> Week 8: Flash Promo Surge</h4><p class="text-sm text-sky-100 mb-4">"48-Hour Web Store Exclusive. Skip the weekend showroom traffic. Get an extra 5% off."</p><span class="text-[11px] font-black uppercase bg-white text-rocell-dark px-3 py-2 rounded shadow-md">Surge Budget: LKR 25,000 / Day</span></div>
                     </div>
 
                     <!-- MONTH 3 -->
                     <div id="content-month3" class="tab-content space-y-6">
-                        <div class="flex items-center justify-between bg-rose-100 border border-rose-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-rose-900">Month 3 Expenditures</h3><p class="text-xs text-rose-700">The Harvest & Closing Phase</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-rose-900">LKR 715,000</div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 9 & 10: Retargeting</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-rose-100 bg-rose-50 rounded-lg p-4"><div class="mb-2"><span class="bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded">Meta DPA</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-600">Targeting:</span> Viewers from M1 & M2.</p><span class="text-xs font-mono bg-rose-200 px-2 py-1 rounded text-rose-800 font-bold">Budget: LKR 20,000/day</span></div><div class="border border-emerald-100 bg-emerald-50 rounded-lg p-4"><div class="mb-2"><span class="bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded">Premium Video</span></div><p class="text-sm mb-2"><span class="font-semibold text-rose-500">Hook:</span> Forma Pura large slabs. High AOV focus.</p><span class="text-xs font-mono bg-emerald-200 px-2 py-1 rounded text-emerald-800 font-bold">Budget: LKR 15,000/day</span></div></div></div>
-                        <div class="bg-rocell-dark text-white p-5 rounded-xl shadow-lg border border-slate-700"><h4 class="font-bold text-lg text-emerald-400 mb-2">Week 11 & 12: Quarterly Close</h4><p class="text-sm text-slate-300 mb-4">Cross-Platform Blitz targeting total 80-day website traffic. Heavy conversion push prior to Checkpoint 1 evaluation.</p><span class="text-xs font-mono bg-emerald-900 text-emerald-400 border border-emerald-700 px-3 py-2 rounded font-bold">Push Budget: LKR 25,000 / Day</span></div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-rose-100 to-rose-50 border border-rose-200 p-5 rounded-2xl shadow-sm mb-6"><div><h3 class="font-extrabold text-rose-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 3 Expenditures</h3><p class="text-xs text-rose-700 font-bold uppercase tracking-wider mt-1">The Harvest & Closing Phase</p></div><div class="text-2xl md:text-3xl font-black text-rose-900 tracking-tight">LKR 715,000</div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-rose-200 transition-colors duration-300"><h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-target text-slate-400"></i> Week 9 & 10: Retargeting</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-rose-50/50 rounded-xl p-5 border border-rose-100 shadow-sm"><div class="mb-3"><span class="bg-rose-500 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Meta DPA</span></div><p class="text-sm mb-4"><span class="font-bold text-rose-900">Targeting:</span> Viewers from M1 & M2.</p><div class="border-t border-rose-100 pt-3"><span class="text-[11px] font-black uppercase bg-rose-200 text-rose-900 px-2 py-1 rounded">Budget: LKR 20,000/day</span></div></div><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Premium Video</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Hook:</span> Forma Pura slabs. High AOV focus.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 15,000/day</span></div></div></div></div>
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-2xl shadow-lg border border-slate-700 text-white"><h4 class="font-extrabold text-lg text-emerald-400 mb-2 flex items-center gap-2"><i class="ph-fill ph-flag-checkered text-emerald-400"></i> Week 11 & 12: Quarterly Close</h4><p class="text-sm text-slate-300 mb-4 leading-relaxed">Cross-Platform Blitz targeting total 80-day website traffic. Heavy conversion push prior to Checkpoint 1 evaluation.</p><span class="text-[11px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 px-3 py-2 rounded shadow-inner">Push Budget: LKR 25,000 / Day</span></div>
                     </div>
 
                     <!-- MONTH 4 -->
                     <div id="content-month4" class="tab-content space-y-6">
-                        <div class="flex items-center justify-between bg-blue-100 border border-blue-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-blue-900">Month 4 Expenditures</h3><p class="text-xs text-blue-700">Expansion & Lookalikes</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-blue-900">LKR 585,000</div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 13 & 14: Lookalikes & B2B</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-blue-100 bg-blue-50 rounded-lg p-4"><div class="mb-2"><span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">Meta Lookalike</span></div><p class="text-sm mb-2"><span class="font-semibold text-slate-800">Targeting:</span> 1% LAL of M1-M3 Purchasers.</p><span class="text-xs font-mono bg-blue-200 px-2 py-1 rounded text-blue-800 font-bold">Budget: LKR 20,000/day</span></div><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded">B2B Soft Intro</span></div><p class="text-sm mb-2"><span class="font-semibold text-slate-800">Hook:</span> Specify Rocell without showroom delays. Trade online checkout.</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 12,000/day</span></div></div></div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 15 & 16: UGC & Scaling</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-black text-white text-xs font-bold px-2 py-1 rounded">TikTok Scaled</span></div><p class="text-sm mb-2">User-generated content from M2 outstation deliveries.</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 15,000/day</span></div><div class="border border-emerald-100 bg-emerald-50 rounded-lg p-4"><div class="mb-2"><span class="bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded">Mid-Month Scale</span></div><p class="text-sm mb-2">Double daily budget on top 2 performing ads. Kill bottom 80%.</p><span class="text-xs font-mono bg-emerald-200 text-emerald-900 border border-emerald-300 px-2 py-1 rounded font-bold">Budget: LKR 30,000/day</span></div></div></div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-blue-100 to-blue-50 border border-blue-200 p-5 rounded-2xl shadow-sm mb-6"><div><h3 class="font-extrabold text-blue-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 4 Expenditures</h3><p class="text-xs text-blue-700 font-bold uppercase tracking-wider mt-1">Expansion & Lookalikes</p></div><div class="text-2xl md:text-3xl font-black text-blue-900 tracking-tight">LKR 585,000</div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-blue-200 transition-colors duration-300"><h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-users-three text-slate-400"></i> Week 13 & 14: Lookalikes & B2B</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Meta Lookalike</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Targeting:</span> 1% LAL of M1-M3 Purchasers.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-blue-100 text-blue-800 px-2 py-1 rounded">Budget: LKR 20,000/day</span></div></div><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">B2B Soft Intro</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Hook:</span> Specify Rocell without showroom delays.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 12,000/day</span></div></div></div></div>
                     </div>
 
                     <!-- MONTH 5 -->
                     <div id="content-month5" class="tab-content space-y-6">
-                        <div class="flex items-center justify-between bg-purple-100 border border-purple-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-purple-900">Month 5 Expenditures</h3><p class="text-xs text-purple-700">Omnichannel Syncing</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-purple-900">LKR 540,000</div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 17 & 18: Geo-Fencing & Cross-Sell</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Hyper-Local Display</span></div><p class="text-sm mb-2">5km radius around competitor showrooms and high-growth zip codes.</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 18,000/day</span></div><div class="border border-purple-100 bg-purple-50 rounded-lg p-4"><div class="mb-2"><span class="bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded">Offline-to-Online</span></div><p class="text-sm mb-2"><span class="font-semibold">Targeting:</span> Uploaded offline tile buyers. Cross-selling bathware.</p><span class="text-xs font-mono bg-purple-200 px-2 py-1 rounded text-purple-800 font-bold">Budget: LKR 15,000/day</span></div></div></div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 19 & 20: 0% Retargeting</h4><p class="text-sm text-slate-600 mb-4">Heaviest push on 24-month payment plans for users who initiated checkout but bounced due to high total cart value.</p><span class="text-xs font-mono bg-emerald-100 text-emerald-800 px-3 py-2 rounded font-bold">Budget: LKR 22,000 / Day</span></div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-purple-100 to-purple-50 border border-purple-200 p-5 rounded-2xl shadow-sm mb-6"><div><h3 class="font-extrabold text-purple-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 5 Expenditures</h3><p class="text-xs text-purple-700 font-bold uppercase tracking-wider mt-1">Omnichannel Syncing</p></div><div class="text-2xl md:text-3xl font-black text-purple-900 tracking-tight">LKR 540,000</div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-purple-200 transition-colors duration-300"><h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-arrows-merge text-slate-400"></i> Week 17 & 18: Geo-Fencing & Cross-Sell</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-blue-100 text-blue-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Local Display</span></div><p class="text-sm mb-4">5km radius around competitor showrooms.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 18,000/day</span></div></div><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Offline-to-Online</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Targeting:</span> Offline buyers. Cross-sell bathware.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-purple-100 text-purple-800 px-2 py-1 rounded">Budget: LKR 15,000/day</span></div></div></div></div>
                     </div>
 
                     <!-- MONTH 6 -->
                     <div id="content-month6" class="tab-content space-y-6">
-                        <div class="flex items-center justify-between bg-orange-100 border border-orange-200 p-4 rounded-xl shadow-sm mb-4">
-                            <div><h3 class="font-bold text-orange-900">Month 6 Expenditures</h3><p class="text-xs text-orange-700">DCO Engine & Final Push</p></div>
-                            <div class="text-xl md:text-2xl font-mono font-bold text-orange-900">LKR 595,000</div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h4 class="font-bold text-lg text-slate-800 mb-2 border-b pb-2">Week 21 & 22: DCO & Loyalty</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="border border-orange-100 bg-orange-50 rounded-lg p-4"><div class="mb-2"><span class="bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded">DCO Engine Launch</span></div><p class="text-sm mb-2">Meta tests 5 videos, 5 headlines to find lowest CPA automatically.</p><span class="text-xs font-mono bg-orange-200 px-2 py-1 rounded text-orange-800 font-bold">Budget: LKR 25,000/day</span></div><div class="border border-slate-100 bg-slate-50 rounded-lg p-4"><div class="mb-2"><span class="bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded">Insider Campaign</span></div><p class="text-sm mb-2"><span class="font-semibold">Targeting:</span> Past buyers. "Share your referral code with your contractor."</p><span class="text-xs font-mono bg-white border border-slate-200 px-2 py-1 rounded text-slate-600">Budget: LKR 10,000/day</span></div></div></div>
-                        <div class="bg-rocell-primary text-white p-5 rounded-xl shadow-lg border border-sky-800"><h4 class="font-bold text-lg text-white mb-2">Week 23 & 24: The 180-Day Goal Sprint</h4><p class="text-sm text-sky-100 mb-4">Massive retargeting blitz to hit the 35-40% Web-to-Showroom ratio target before the Checkpoint 2 Review.</p><span class="text-xs font-mono bg-sky-900 text-white border border-sky-600 px-3 py-2 rounded font-bold">Surge Budget: LKR 30,000 / Day</span></div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-orange-100 to-orange-50 border border-orange-200 p-5 rounded-2xl shadow-sm mb-6"><div><h3 class="font-extrabold text-orange-900 text-lg flex items-center gap-2"><i class="ph-fill ph-coin"></i> Month 6 Expenditures</h3><p class="text-xs text-orange-700 font-bold uppercase tracking-wider mt-1">DCO Engine & Final Push</p></div><div class="text-2xl md:text-3xl font-black text-orange-900 tracking-tight">LKR 595,000</div></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-orange-200 transition-colors duration-300"><h4 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-engine text-slate-400"></i> Week 21 & 22: DCO & Loyalty</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">DCO Launch</span></div><p class="text-sm mb-4">Meta tests 5 videos & headlines for lowest CPA.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-orange-100 text-orange-800 px-2 py-1 rounded">Budget: LKR 25,000/day</span></div></div><div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"><div class="mb-3"><span class="bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded w-max">Insider Promo</span></div><p class="text-sm mb-4"><span class="font-bold text-slate-900">Targeting:</span> Past buyers. Referral campaign.</p><div class="border-t border-slate-100 pt-3"><span class="text-[11px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded">Budget: LKR 10,000/day</span></div></div></div></div>
+                        <div class="bg-gradient-to-br from-rocell-primary to-sky-700 p-6 rounded-2xl shadow-xl border border-sky-600 text-white"><h4 class="font-extrabold text-lg text-white mb-2 flex items-center gap-2"><i class="ph-fill ph-flag-checkered"></i> Week 23 & 24: 180-Day Goal Sprint</h4><p class="text-sm text-sky-100 mb-4 leading-relaxed">Massive retargeting blitz to hit the 35-40% Web-to-Showroom ratio target before Checkpoint 2 Review.</p><span class="text-[11px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 px-3 py-2 rounded shadow-inner">Surge Budget: LKR 30,000 / Day</span></div>
                     </div>
 
                 </div>
@@ -241,21 +418,42 @@
         </section>
 
         <!-- SECTION: Budget Calculation -->
-        <section id="budget" class="mb-20 scroll-mt-20">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">Budget Negotiation Framework</h2>
-            <div class="bg-rocell-dark text-white p-6 md:p-10 rounded-2xl shadow-lg relative overflow-hidden">
-                <div class="absolute -top-24 -right-24 w-64 h-64 bg-rocell-primary rounded-full opacity-20 blur-3xl"></div>
-                <h3 class="text-2xl font-bold mb-6 relative z-10">The Growth Formula</h3>
-                <div class="bg-slate-800 p-4 rounded-lg font-mono text-center text-lg md:text-xl text-rocell-accent border border-slate-700 mb-8 relative z-10">Budget = β &times; (Y &times; 3%)</div>
+        <section id="budget" class="mb-24 scroll-mt-24 animate-fade-in-up">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2 flex items-center gap-3"><i class="ph-fill ph-calculator text-rocell-primary"></i> Budget Negotiation Framework</h2>
+            <p class="text-slate-500 mb-8 border-b border-slate-200 pb-4 max-w-3xl">Tying the required media spend directly to current sales volumes to guarantee profitability.</p>
+            
+            <div class="bg-rocell-dark text-white p-6 md:p-10 rounded-3xl shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-rocell-primary rounded-full opacity-30 blur-3xl mix-blend-screen"></div>
+                <h3 class="text-2xl font-extrabold mb-6 relative z-10">The Growth Formula</h3>
+                <div class="bg-slate-800/80 backdrop-blur p-5 rounded-2xl font-mono text-center text-lg md:text-xl text-rocell-accent border border-slate-700/50 mb-8 relative z-10 shadow-inner">
+                    Budget = β &times; (Y &times; 3%)
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                     <div>
-                        <div class="mb-4"><label class="block text-sm font-medium text-slate-300 mb-1">Current Sales Volume (Y) in LKR</label><input type="number" id="inputY" value="10000000" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-rocell-accent transition"></div>
-                        <div class="mb-6"><label class="block text-sm font-medium text-slate-300 mb-1">Growth Differential (&beta;)</label><p class="text-xs text-slate-400 mb-2">Calculated as (Expected Ratio - Current Ratio).</p><input type="number" id="inputBeta" step="0.1" value="1.5" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-rocell-accent transition"></div>
-                        <button onclick="calculateBudget()" class="w-full bg-rocell-primary hover:bg-sky-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg">Calculate Proposed Budget</button>
+                        <div class="mb-5">
+                            <label class="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-wider">Current Sales Volume (Y) in LKR</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-mono">LKR</span>
+                                <input type="number" id="inputY" value="10000000" class="w-full bg-slate-900/50 border border-slate-600 rounded-xl pl-14 pr-4 py-3 text-white font-mono focus:outline-none focus:border-rocell-accent focus:ring-1 focus:ring-rocell-accent transition-all shadow-inner">
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-slate-300 mb-1 uppercase tracking-wider">Growth Differential (&beta;)</label>
+                            <p class="text-[11px] text-slate-400 mb-2 font-medium">Calculated as (Expected Ratio - Current Ratio). Example: 1.5</p>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-mono"><i class="ph-bold ph-trend-up"></i></span>
+                                <input type="number" id="inputBeta" step="0.1" value="1.5" class="w-full bg-slate-900/50 border border-slate-600 rounded-xl pl-10 pr-4 py-3 text-white font-mono focus:outline-none focus:border-rocell-accent focus:ring-1 focus:ring-rocell-accent transition-all shadow-inner">
+                            </div>
+                        </div>
+                        <button onclick="calculateBudget()" class="w-full bg-gradient-to-r from-rocell-primary to-sky-600 hover:from-sky-600 hover:to-sky-500 text-white font-extrabold uppercase tracking-widest py-4 px-4 rounded-xl transition-all shadow-[0_0_20px_rgba(3,105,161,0.5)] hover:shadow-[0_0_25px_rgba(56,189,248,0.6)] hover:-translate-y-1 flex justify-center items-center gap-2">
+                            <i class="ph-bold ph-calculator"></i> Calculate Budget
+                        </button>
                     </div>
-                    <div class="flex flex-col justify-center items-center bg-slate-800 rounded-xl border border-slate-700 p-6">
-                        <div class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2 text-center">Proposed Monthly Budget</div>
-                        <div id="budgetResult" class="text-4xl md:text-5xl font-bold text-emerald-400 font-mono mt-2">LKR 450,000</div>
+                    <div class="flex flex-col justify-center items-center bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-700/50 p-8 shadow-inner relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent"></div>
+                        <div class="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-3 text-center relative z-10 flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-500"></i> Proposed Monthly Budget</div>
+                        <div id="budgetResult" class="text-4xl md:text-5xl font-black text-emerald-400 font-mono mt-2 relative z-10 drop-shadow-[0_0_10px_rgba(52,211,153,0.3)]">LKR 450,000</div>
+                        <div class="text-xs text-slate-500 mt-6 text-center max-w-xs relative z-10 font-medium">Based on allocating 3% of baseline sales multiplied by the growth expectation factor.</div>
                     </div>
                 </div>
             </div>
@@ -264,33 +462,74 @@
     </main>
 
     <script>
-        function scrollToSection(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+        function scrollToSection(id) { 
+            const el = document.getElementById(id); 
+            if (el) el.scrollIntoView({ behavior: 'smooth' }); 
+        }
         
         document.addEventListener('DOMContentLoaded', function() {
+            // Chart 1
             new Chart(document.getElementById('objectivesChart').getContext('2d'), {
-                type: 'bar', data: { labels: ['Web Traffic', 'Web/Showroom Ratio', 'Outstation Sales'], datasets: [{ label: 'Baseline (%)', data: [100, 20, 100], backgroundColor: '#cbd5e1', borderRadius: 4 }, { label: 'Target State (+8 Months)', data: [130, 50, 125], backgroundColor: '#0369a1', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+                type: 'bar', 
+                data: { 
+                    labels: ['Web Traffic', 'Web/Showroom Ratio', 'Outstation Sales'], 
+                    datasets: [
+                        { label: 'Baseline (%)', data: [100, 20, 100], backgroundColor: '#cbd5e1', borderRadius: 6, borderSkipped: false }, 
+                        { label: 'Target State (+8 Months)', data: [130, 50, 125], backgroundColor: '#0369a1', borderRadius: 6, borderSkipped: false }
+                    ] 
+                }, 
+                options: { 
+                    responsive: true, maintainAspectRatio: false, 
+                    plugins: { legend: { position: 'top', labels: { font: { family: "'Inter', sans-serif", weight: '600' } } } }, 
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9', drawBorder: false } }, x: { grid: { display: false, drawBorder: false } } },
+                    animation: { duration: 2000, easing: 'easeOutQuart' }
+                }
             });
         });
 
         function switchSprintTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('[id^="tab-month"]').forEach(el => { el.classList.remove('text-rocell-primary', 'border-b-2', 'border-rocell-primary', 'bg-white', 'font-bold'); el.classList.add('text-slate-500', 'font-medium'); });
+            document.querySelectorAll('[id^="tab-month"]').forEach(el => { 
+                el.classList.remove('text-rocell-primary', 'border-b-[3px]', 'border-rocell-primary', 'bg-gradient-to-b', 'from-white', 'to-sky-50/30'); 
+                el.classList.add('text-slate-500', 'font-medium', 'border-transparent'); 
+                el.classList.remove('font-bold');
+            });
             document.getElementById('content-' + tabId).classList.add('active');
             const activeTab = document.getElementById('tab-' + tabId);
-            activeTab.classList.remove('text-slate-500', 'font-medium'); activeTab.classList.add('text-rocell-primary', 'border-b-2', 'border-rocell-primary', 'bg-white', 'font-bold');
+            activeTab.classList.remove('text-slate-500', 'font-medium', 'border-transparent'); 
+            activeTab.classList.add('text-rocell-primary', 'border-b-[3px]', 'border-rocell-primary', 'bg-gradient-to-b', 'from-white', 'to-sky-50/30', 'font-bold');
             
-            // Auto scroll active tab into view on small screens
             activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
 
         function calculateBudget() {
-            const y = parseFloat(document.getElementById('inputY').value), beta = parseFloat(document.getElementById('inputBeta').value);
-            if(isNaN(y) || isNaN(beta)) return alert("Please enter valid numbers.");
-            const formatter = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 });
+            const y = parseFloat(document.getElementById('inputY').value);
+            const beta = parseFloat(document.getElementById('inputBeta').value);
+            
+            if(isNaN(y) || isNaN(beta)) {
+                alert("Please enter valid numbers for calculation.");
+                return;
+            }
+
+            const budget = beta * (y * 0.03);
+            
+            const formatter = new Intl.NumberFormat('en-LK', { 
+                style: 'currency', 
+                currency: 'LKR', 
+                maximumFractionDigits: 0 
+            });
+
             const resultElement = document.getElementById('budgetResult');
+            resultElement.style.transform = "scale(0.95)";
             resultElement.style.opacity = 0;
-            setTimeout(() => { resultElement.textContent = formatter.format(beta * (y * 0.03)); resultElement.style.opacity = 1; }, 300);
-            resultElement.style.transition = "opacity 0.3s ease";
+            
+            setTimeout(() => { 
+                resultElement.textContent = formatter.format(budget); 
+                resultElement.style.transform = "scale(1)";
+                resultElement.style.opacity = 1; 
+            }, 300);
+            
+            resultElement.style.transition = "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
         }
     </script>
 </body>
